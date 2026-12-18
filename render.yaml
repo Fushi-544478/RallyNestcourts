@@ -1,0 +1,47 @@
+# Render Blueprint: a free Docker web service. The database is Supabase
+# Postgres, so there is no Render database here.
+# Values marked sync: false are secrets: Render asks for them in the dashboard.
+services:
+  - type: web
+    name: rallynest
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: RallyNest
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: APP_TIMEZONE
+        value: Asia/Manila
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: PAYMENTS_SIMULATED
+        value: "false"
+      - key: XENDIT_SECRET_KEY
+        sync: false
+      - key: XENDIT_CALLBACK_TOKEN
+        sync: false
+      - key: XENDIT_PAYMENT_METHODS
+        sync: false

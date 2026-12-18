@@ -171,6 +171,11 @@ class Availability
         }
 
         $day = $date->toDateString();
+
+        // An hour that has already passed today cannot be booked.
+        if ($day === now()->toDateString() && $startHour < (int) now()->format('G')) {
+            return false;
+        }
         $end = $startHour + $hours;
 
         $taken = $this->activeBookings($day)

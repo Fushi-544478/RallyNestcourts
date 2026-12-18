@@ -102,6 +102,8 @@ class RescheduleController extends Controller
             $data['note'] ?? null,
         );
 
+        CustomerBookingController::rememberOwnBooking($booking);
+
         return redirect()->route('booking.reschedule.sent', $booking->reference);
     }
 
@@ -110,6 +112,8 @@ class RescheduleController extends Controller
      */
     public function sent(Booking $booking): View|RedirectResponse
     {
+        CustomerBookingController::ensureOwnBooking($booking);
+
         $reschedule = $booking->rescheduleRequests()->latest('id')->first();
 
         if (! $reschedule) {

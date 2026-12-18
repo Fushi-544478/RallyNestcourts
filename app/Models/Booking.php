@@ -44,6 +44,11 @@ class Booking extends Model
         return $this->belongsTo(Court::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public function rescheduleRequests(): HasMany
     {
         return $this->hasMany(RescheduleRequest::class);
@@ -60,15 +65,20 @@ class Booking extends Model
     }
 
     /**
-     * A short reference the staff can read out loud, for example W-0316.
+     * A short reference the staff can read out loud, for example RN-K7QM4P.
+     * It is random, because the customer pages are opened by reference.
+     * No 0/O or 1/I, so it reads out loud without mix-ups.
      */
     public static function nextReference(string $prefix): string
     {
-        $next = (int) static::query()->max('id') + 1;
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
         do {
-            $reference = $prefix.'-'.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
-            $next++;
+            $code = '';
+            for ($i = 0; $i < 6; $i++) {
+                $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+            $reference = $prefix.'-'.$code;
         } while (static::query()->where('reference', $reference)->exists());
 
         return $reference;

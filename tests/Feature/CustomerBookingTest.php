@@ -15,7 +15,7 @@ beforeEach(function () {
     ]);
 });
 
-it('holds an online slot, then marks it paid after PayMongo confirms', function () {
+it('holds an online slot, then marks it paid with the payment simulator', function () {
     $this->post(route('booking.store'), [
         'court_id' => $this->court->id,
         'date' => today()->toDateString(),
@@ -45,7 +45,7 @@ it('holds an online slot, then marks it paid after PayMongo confirms', function 
         ->and($booking->payment_method)->toBe('gcash')
         ->and($booking->paid_at)->not->toBeNull()
         ->and(Payment::query()->count())->toBe(1)
-        ->and(Payment::query()->first()->provider)->toBe('paymongo')
+        ->and(Payment::query()->first()->provider)->toBe('simulated')
         ->and(Payment::query()->first()->status)->toBe('paid');
 });
 
@@ -89,7 +89,8 @@ it('keeps the reference ready on the find page after a booking', function () {
         'amount' => 300,
     ]);
 
-    $this->get(route('booking.confirmed', $booking->reference))->assertOk();
+    $this->withSession(['own_bookings' => ['RN-3001']])
+        ->get(route('booking.confirmed', $booking->reference))->assertOk();
 
     $this->get(route('booking.find'))
         ->assertOk()
@@ -145,4 +146,56 @@ it('finds a booking with the reference and the mobile number', function () {
     ])
         ->assertOk()
         ->assertSee('No booking matches');
+});
+
+it('hides customer pages from a browser that did not make the booking', function () {
+    $booking = Booking::create([
+        'reference' => 'RN-5001',
+        'customer_name' => 'Maria Santos',
+        'customer_mobile' => '09171234567',
+        'customer_email' => 'maria@email.com',
+        'court_id' => $this->court->id,
+        'booking_date' => today(),
+        'start_hour' => 18,
+        'hours' => 1,
+        'source' => 'online',
+        'status' => 'pending',
+        'amount' => 300,
+        'hold_expires_at' => now()->addMinutes(15),
+    ]);
+
+    $this->get(route('booking.confirmed', $booking->reference))->assertNotFound();
+    $this->get(route('booking.pay', $booking->reference))->assertNotFound();
+    $this->post(route('booking.pay.confirm', $booking->reference))->assertNotFound();
+
+    expect($booking->refresh()->status)->toBe('pending');
+});
+
+it('refuses to pay for a booking whose hold has ended', function () {
+    $booking = Booking::create([
+        'reference' => 'RN-6001',
+        'customer_name' => 'Maria Santos',
+        'customer_mobile' => '09171234567',
+        'court_id' => $this->court->id,
+        'booking_date' => today(),
+        'start_hour' => 18,
+        'hours' => 1,
+        'source' => 'online',
+        'status' => 'pending',
+        'amount' => 300,
+        'hold_expires_at' => now()->subMinute(),
+    ]);
+
+    $this->withSession(['own_bookings' => ['RN-6001']])
+        ->post(route('booking.pay.confirm', $booking->reference))
+        ->assertSessionHasErrors('slot');
+
+    expect($booking->refresh()->status)->toBe('pending')
+        ->and(Payment::query()->count())->toBe(0);
+});
+
+it('gives online bookings a random reference', function () {
+    $reference = Booking::nextReference('RN');
+
+    expect($reference)->toMatch('/^RN-[A-HJ-NP-Z2-9]{6}$/');
 });

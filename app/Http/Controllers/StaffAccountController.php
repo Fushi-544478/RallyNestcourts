@@ -72,6 +72,14 @@ class StaffAccountController extends Controller
             'is_active' => ['required', 'boolean'],
         ]);
 
+        $staysOwner = $data['role'] === 'owner' && (bool) $data['is_active'];
+
+        // Never leave the venue without an active owner.
+        if ($user->role === 'owner' && $user->is_active && ! $staysOwner
+            && User::query()->where('role', 'owner')->where('is_active', true)->count() <= 1) {
+            return back()->withErrors(['role' => 'This is the only active owner. Add another owner first.']);
+        }
+
         $user->update([
             'role' => $data['role'],
             'is_active' => (bool) $data['is_active'],

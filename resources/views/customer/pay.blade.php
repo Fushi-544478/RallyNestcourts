@@ -17,6 +17,20 @@
         </div>
     </div>
 
+    @error('payment') <div class="rn-err">{{ $message }}</div> @enderror
+
+    @if ($xendit)
+        @if ($checkoutStarted)
+            <p class="rn-note rn-center">If you already paid on Xendit, we are waiting for their confirmation. Refresh this page in a moment.</p>
+        @endif
+
+        <form method="POST" action="{{ route('booking.pay.checkout', $booking->reference) }}" class="rn-form">
+            @csrf
+            <button type="submit" class="rn-btn primary full">Pay online (GCash, Maya, card, QR Ph)</button>
+        </form>
+    @elseif (! $simulated)
+        <p class="rn-note rn-center">Online payment is not available yet. Please book and pay at the counter.</p>
+    @else
     <div class="rn-stack" style="flex-direction:row;gap:8px;">
         <button type="button" id="tab-gcash" class="rn-btn primary full">GCash</button>
         <button type="button" id="tab-bank" class="rn-btn full">Bank transfer</button>
@@ -78,4 +92,5 @@
             show('gcash');
         })();
     </script>
+    @endif
 </x-customer-layout>

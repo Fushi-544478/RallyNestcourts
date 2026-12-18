@@ -11,6 +11,10 @@
         <div class="rn-flash">{{ session('status') }}</div>
     @endif
 
+    @if ($errors->has('role'))
+        <div class="rn-err">{{ $errors->first('role') }}</div>
+    @endif
+
     <div class="rn-split">
         <div class="rn-card">
             <h3>Staff</h3>

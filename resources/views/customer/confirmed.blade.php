@@ -3,7 +3,10 @@
         'gcash' => 'GCash',
         'card' => 'card',
         'bank_transfer' => 'Bank transfer',
-        default => 'PayMongo',
+        'paymaya' => 'Maya',
+        'qrph' => 'QR Ph',
+        'credit_card' => 'card',
+        default => 'online payment',
     };
 @endphp
 

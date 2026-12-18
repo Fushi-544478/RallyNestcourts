@@ -16,6 +16,8 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    // Start every test just after midnight, so hours "today" are never in the past.
+    ->beforeEach(fn () => $this->travelTo(today()->setTime(0, 5)))
     ->in('Feature');
 
 /*
